@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treinamento Contele Teams - Versão Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blue-primary: #2563EB;
+            --blue-primary-hover: #1D4ED8;
+            --blue-secondary: #0F172A;
+            --blue-light: #EFF6FF;
+            --bg-page: #F8FAFC;
+            --card-border: #E2E8F0;
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--blue-secondary);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100%;
+            background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 25px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+
+        .sidebar-title { 
+            font-size: 14px; 
+            font-weight: 800; 
+            margin-bottom: 20px; 
+            padding-bottom: 15px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+            text-align: center; 
+            text-transform: uppercase; 
+            color: #94A3B8; 
+        }
+
+        .index-list { list-style: none; flex: 1; overflow-y: auto; padding-right: 5px; }
+        .index-list::-webkit-scrollbar { width: 4px; }
+        .index-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .index-item { 
+            padding: 10px 14px; 
+            margin-bottom: 4px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 12px; 
+            font-weight: 500; 
+            transition: all 0.2s; 
+            color: #CBD5E1; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        .index-item i { width: 16px; text-align: center; }
+        .index-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .index-item.active-nav { background: var(--blue-primary); color: white; font-weight: 600; }
+
+        /* Área Principal */
+        #presentation-container { 
+            width: calc(100% - var(--sidebar-width)); 
+            height: 100%; 
+            position: relative; 
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px); 
+            background-size: 30px 30px; 
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 50px 60px 100px 60px; opacity: 0; visibility: hidden;
+            transition: opacity 0.4s ease;
+            display: flex; flex-direction: column;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+
+        /* Capa */
+        .slide-cover { justify-content: center; align-items: center; text-align: center; background: white; }
+        .logo-cover { width: 320px; margin-bottom: 30px; }
+        .slide-cover h1 { font-size: 48px; font-weight: 800; color: var(--blue-secondary); margin-bottom: 10px; }
+        .slide-cover p { font-size: 20px; color: #64748B; }
+
+        /* Cabeçalho Slides */
+        .logo-mini { position: absolute; top: 30px; right: 60px; width: 120px; }
+        h2 { font-size: 32px; font-weight: 800; margin-bottom: 35px; display: flex; align-items: center; gap: 15px; }
+        h2::before { content: ''; width: 8px; height: 35px; background: var(--blue-primary); border-radius: 4px; }
+
+        /* Grid Visual de Cards */
+        .visual-grid {
+            display: grid;
+            gap: 20px;
+            flex: 1;
+            align-content: center;
+            justify-content: center;
+        }
+
+        /* Variações de Grid para preencher a tela sem scroll */
+        .grid-1 { grid-template-columns: 1fr; max-width: 600px; margin: 0 auto; }
+        .grid-4 { grid-template-columns: repeat(2, 1fr); max-width: 900px; margin: 0 auto; }
+        .grid-compact { grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .grid-med { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .web-card {
+            background: white;
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+        }
+        .web-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+            border-color: var(--blue-primary);
+        }
+
+        .web-card i { font-size: 40px; color: var(--blue-primary); opacity: 0.8; }
+        .web-card h4 { font-size: 15px; font-weight: 700; color: var(--blue-secondary); line-height: 1.4; padding: 0 10px; }
+
+        /* Número do Tópico no Canto Superior Direito */
+        .card-number {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #64748B;
+            background: #F1F5F9;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Botões */
+        .btn-action {
+            text-decoration: none;
+            background: var(--blue-light);
+            color: var(--blue-primary);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            margin-top: 5px;
+        }
+        .btn-action:hover { background: var(--blue-primary); color: white; }
+
+        /* Controles */
+        .controls { position: absolute; bottom: 35px; right: 60px; display: flex; gap: 15px; }
+        .btn-nav { 
+            padding: 12px 28px; border-radius: 50px; border: 1px solid var(--card-border); 
+            background: white; font-weight: 700; cursor: pointer; display: flex; align-items: center; 
+            gap: 10px; font-size: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .btn-nav:hover:not(:disabled) { background: var(--blue-primary); color: white; border-color: var(--blue-primary); }
+        .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Estilo Específico para "Em Desenvolvimento" */
+        .dev-badge {
+            background: #FEF3C7; color: #92400E; padding: 10px 20px; border-radius: 10px;
+            font-weight: 700; font-size: 14px; margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="sidebar-title">Treinamento Web</div>
+        <ul class="index-list">
+            <li class="index-item active-nav" onclick="goToSlide(0)"><i class="fa-solid fa-house"></i> Início</li>
+            <li class="index-item" onclick="goToSlide(1)"><i class="fa-solid fa-star"></i> Bem-Vindo</li>
+            <li class="index-item" onclick="goToSlide(2)"><i class="fa-solid fa-sliders"></i> Configurações</li>
+            <li class="index-item" onclick="goToSlide(3)"><i class="fa-solid fa-address-book"></i> Cadastro</li>
+            <li class="index-item" onclick="goToSlide(4)"><i class="fa-solid fa-list-check"></i> Formulários</li>
+            <li class="index-item" onclick="goToSlide(5)"><i class="fa-solid fa-calendar-alt"></i> Planejamento</li>
+            <li class="index-item" onclick="goToSlide(6)"><i class="fa-solid fa-map"></i> Mapa da Equipe</li>
+            <li class="index-item" onclick="goToSlide(7)"><i class="fa-solid fa-eye"></i> Monitoramento</li>
+            <li class="index-item" onclick="goToSlide(8)"><i class="fa-solid fa-file-invoice-dollar"></i> Reembolso</li>
+            <li class="index-item" onclick="goToSlide(9)"><i class="fa-solid fa-file-alt"></i> Relatórios</li>
+            <li class="index-item" onclick="goToSlide(10)"><i class="fa-solid fa-boxes-stacked"></i> Produtos</li>
+            <li class="index-item" onclick="goToSlide(11)"><i class="fa-solid fa-headset"></i> Contele Desk</li>
+            <li class="index-item" onclick="goToSlide(12)"><i class="fa-solid fa-ellipsis-h"></i> Outros</li>
+        </ul>
+    </aside>
+
+    <main id="presentation-container">
+        
+        <div class="slide slide-cover active" id="slide-0">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-cover" alt="Contele Teams">
+            <h1>Treinamento Web</h1>
+            <p>Portal do Gestor - Contele Teams</p>
+        </div>
+
+        <div class="slide" id="slide-1">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Bem-Vindo</h2>
+            <div class="visual-grid grid-1">
+                <div class="web-card" style="padding: 60px;">
+                    <span class="card-number">1.1</span>
+                    <i class="fa-solid fa-handshake" style="font-size: 80px;"></i>
+                    <h4 style="font-size: 24px;">Seja bem-vindo ao Contele Teams</h4>
+                    <p style="color: #64748B; margin-bottom: 20px;">Assista ao vídeo de introdução para começar sua jornada na plataforma web.</p>
+                    <a href="https://www.youtube.com/watch?v=Bhv0k6gYN8I" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-2">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Configurações</h2>
+            <div class="visual-grid grid-4">
+                <div class="web-card"><span class="card-number">2.1</span><i class="fa-solid fa-cogs"></i><h4>Configurações e Parametrizações Avançadas</h4><a href="https://www.youtube.com/watch?v=BIibj6XXfYQ" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">2.2</span><i class="fa-solid fa-location-dot"></i><h4>Delimitação de Check-in e Check-out</h4><a href="https://www.youtube.com/watch?v=IflrIRR1G08" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">2.3</span><i class="fa-solid fa-tags"></i><h4>Etiquetas</h4><a href="https://www.youtube.com/watch?v=qSEEgOdra_0" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">2.4</span><i class="fa-solid fa-layer-group"></i><h4>Categorias do Local</h4><a href="https://www.youtube.com/watch?v=1kgQx-e5vsM" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-3">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Cadastro de Usuários e Locais</h2>
+            <div class="visual-grid grid-compact">
+                <div class="web-card"><span class="card-number">3.1</span><i class="fa-solid fa-user-plus"></i><h4>Cadastro de Usuários</h4><a href="https://www.youtube.com/watch?v=vVFJGnkFUIw" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">3.2</span><i class="fa-solid fa-house-medical"></i><h4>Cadastro de Locais</h4><a href="https://www.youtube.com/watch?v=TFVIpzJmd8U" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">3.3</span><i class="fa-solid fa-map-pin"></i><h4>Locais pelo Mapa</h4><a href="https://www.youtube.com/watch?v=XGo9OMgQQC4" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">3.4</span><i class="fa-solid fa-file-import"></i><h4>Importação em Massa</h4><a href="https://www.youtube.com/watch?v=FjWdUZVSevY" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">3.5</span><i class="fa-solid fa-triangle-exclamation"></i><h4>Excluir Importação</h4><a href="https://www.youtube.com/watch?v=d1lawLY3s1k" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">3.6</span><i class="fa-solid fa-address-card"></i><h4>Carteiras de Locais</h4><a href="https://www.youtube.com/watch?v=bIVGxVxe-iU" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card" style="grid-column: span 2;"><span class="card-number">3.7</span><i class="fa-solid fa-arrows-rotate"></i><h4>Atualização de Busca do Cadastro Endereço</h4><a href="https://www.youtube.com/watch?v=4zivHxcfkIs" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-4">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Formulários</h2>
+            <div class="visual-grid grid-compact" style="grid-template-rows: repeat(3, 1fr); gap: 12px;">
+                <div class="web-card"><span class="card-number">4.1</span><i class="fa-solid fa-plus-circle"></i><h4>Criar Formulários</h4><a href="https://chatwoot-817d7afc.contele.io/hc/central-de-ajuda-teams/articles/1734725885-como-criar-formularios-no-contele-gestor-de-equipes" target="_blank" class="btn-action"><i class="fa-solid fa-circle-info"></i> Saiba mais</a></div>
+                <div class="web-card"><span class="card-number">4.2</span><i class="fa-solid fa-question-circle"></i><h4>Tipos de Questões</h4><a href="https://www.youtube.com/watch?v=vNIRuLfxMP0" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">4.3</span><i class="fa-solid fa-link"></i><h4>Associar Formulários</h4><a href="https://chatwoot-817d7afc.contele.io/hc/central-de-ajuda-teams/articles/1734726080-associacao-de-formularios-2-0-em-visitas" target="_blank" class="btn-action"><i class="fa-solid fa-circle-info"></i> Saiba mais</a></div>
+                <div class="web-card"><span class="card-number">4.4</span><i class="fa-solid fa-mobile-alt"></i><h4>Associar no App</h4><a href="https://www.youtube.com/watch?v=CYqgoLigMoM" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">4.5</span><i class="fa-solid fa-camera"></i><h4>Anexar Fotos</h4><a href="https://www.youtube.com/watch?v=YGkf6YiFZFI" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">4.6</span><i class="fa-solid fa-paperclip"></i><h4>Anexar Arquivos</h4><a href="https://www.youtube.com/watch?v=RvQTtR_t1Gk" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">4.7</span><i class="fa-solid fa-signature"></i><h4>Assinatura Digital</h4><a href="https://www.youtube.com/watch?v=Ssc2Pozg3MQ" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">4.8</span><i class="fa-solid fa-code-branch"></i><h4>Respostas Condicionais</h4><a href="https://www.youtube.com/watch?v=-VP4zPILAvU" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">4.9</span><i class="fa-solid fa-lock"></i><h4>Forms Privados na OS</h4><a href="https://www.youtube.com/watch?v=fp9GGR8K0kg" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card" style="grid-column: span 3;"><span class="card-number">4.10</span><i class="fa-solid fa-chart-bar"></i><h4>Relatórios de Formulários</h4><a href="https://chatwoot-817d7afc.contele.io/hc/central-de-ajuda-teams/articles/1734723376-relatorio-de-formularios" target="_blank" class="btn-action"><i class="fa-solid fa-circle-info"></i> Saiba mais</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-5">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Planejamento</h2>
+            <div class="visual-grid grid-compact" style="gap: 10px;">
+                <div class="web-card"><span class="card-number">5.1</span><i class="fa-solid fa-compass"></i><h4>Visão Geral</h4><a href="https://www.youtube.com/watch?v=YhGGAiGbyrg" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.2</span><i class="fa-solid fa-calendar-plus"></i><h4>Agenda Básica</h4><a href="https://www.youtube.com/watch?v=v3v7f7vvEzg" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.3</span><i class="fa-solid fa-map-marked-alt"></i><h4>Agenda Mapa</h4><a href="https://www.youtube.com/watch?v=NP_2xzc660Y" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.4</span><i class="fa-solid fa-tasks"></i><h4>Visitas</h4><a href="https://www.youtube.com/watch?v=lgbSme66C5U" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.5</span><i class="fa-solid fa-magic"></i><h4>Auto Planej.</h4><a href="https://www.youtube.com/watch?v=kohNkr-8ELA" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.6</span><i class="fa-solid fa-route"></i><h4>Melhor Rota</h4><a href="https://www.youtube.com/watch?v=iUGYgVsSwzI" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.7</span><i class="fa-solid fa-repeat"></i><h4>Repetições</h4><a href="https://www.youtube.com/watch?v=6DG4NE6G5as" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.8</span><i class="fa-solid fa-calendar-check"></i><h4>Reagendar</h4><a href="https://www.youtube.com/embed/AbqNggA-Ci8" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.9</span><i class="fa-solid fa-users-viewfinder"></i><h4>Massa</h4><a href="https://www.youtube.com/embed/zf_l0FO_L70" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">5.10</span><i class="fa-solid fa-edit"></i><h4>Editar</h4><a href="https://www.youtube.com/watch?v=-wkcNx3Dr0s" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card" style="grid-column: span 2;"><span class="card-number">5.11</span><i class="fa-solid fa-trash-alt"></i><h4>Excluir Visitas Pendentes</h4><a href="https://www.youtube.com/watch?v=olynUEXcacU" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-6">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Mapa da Equipe</h2>
+            <div class="visual-grid grid-4">
+                <div class="web-card"><span class="card-number">6.1</span><i class="fa-solid fa-earth-americas"></i><h4>Visão Geral</h4><a href="https://www.youtube.com/watch?v=YctbMXerzWQ" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">6.2</span><i class="fa-solid fa-search-location"></i><h4>Prospecção de Clientes</h4><a href="https://www.youtube.com/watch?v=TF88afN351M" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">6.3</span><i class="fa-solid fa-route"></i><h4>Verificar Rota Realizada</h4><a href="https://www.youtube.com/watch?v=0G2E_SlQddI" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+                <div class="web-card"><span class="card-number">6.4</span><i class="fa-solid fa-palette"></i><h4>Cor dos Usuários</h4><a href="https://www.youtube.com/watch?v=ppc5EWde1OI" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-7">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Monitoramento</h2>
+            <div class="visual-grid grid-1">
+                <div class="web-card" style="padding: 60px;">
+                    <span class="card-number">7.1</span>
+                    <i class="fa-solid fa-desktop" style="font-size: 80px;"></i>
+                    <h4 style="font-size: 24px;">Painel de Monitoramento em Tempo Real</h4>
+                    <a href="https://www.youtube.com/watch?v=O-M5NYaL1G0" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Ver Vídeo</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-8">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Reembolso</h2>
+            <div class="visual-grid grid-compact">
+                <div class="web-card"><span class="card-number">8.1</span><i class="fa-solid fa-hand-holding-dollar"></i><h4>Visão Geral</h4><a href="https://www.youtube.com/watch?v=gJ-n7_GVSBU" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.2</span><i class="fa-solid fa-map-pin"></i><h4>Melhor Rota</h4><a href="https://www.youtube.com/watch?v=Qsf1vEUJq0U" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.3</span><i class="fa-solid fa-file-excel"></i><h4>Análise Excel</h4><a href="https://www.youtube.com/watch?v=jvxSXqBqbAM" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.4</span><i class="fa-solid fa-calendar-times"></i><h4>Sem Calculation</h4><a href="https://www.youtube.com/watch?v=Xj40geIHGAs" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.5</span><i class="fa-solid fa-file-signature"></i><h4>Exportar e Assinar</h4><a href="https://www.youtube.com/watch?v=7Gpx7_9SJLw" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.6</span><i class="fa-solid fa-calendar-plus"></i><h4>Visita Esquecida</h4><a href="https://www.youtube.com/watch?v=a5T7eHV1sjg" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.7</span><i class="fa-solid fa-user-tag"></i><h4>Bonecos Laranjas</h4><a href="https://www.youtube.com/watch?v=OW4rCBCEL3Y" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">8.8</span><i class="fa-solid fa-money-bill-transfer"></i><h4>Valor Retroativo</h4><a href="https://www.youtube.com/watch?v=_vc2-DWmB_w" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-9">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Relatório de Visitas</h2>
+            <div class="visual-grid grid-compact">
+                <div class="web-card"><span class="card-number">9.1</span><i class="fa-solid fa-chart-line"></i><h4>Visão Geral</h4><a href="https://www.youtube.com/watch?v=dVPyAEb1coY" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">9.2</span><i class="fa-solid fa-circle-xmark"></i><h4>Perdidas x Pendentes</h4><a href="https://www.youtube.com/watch?v=MzvfYQBqP4o" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">9.3</span><i class="fa-solid fa-lock-open"></i><h4>Desbloquear App</h4><a href="https://www.youtube.com/watch?v=3-mqjMBPNLM" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">9.4</span><i class="fa-solid fa-check-double"></i><h4>Validar Visitas</h4><a href="https://www.youtube.com/watch?v=8VlUlMEREKY" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">9.5</span><i class="fa-solid fa-map-location"></i><h4>Check-in Longe</h4><a href="https://www.youtube.com/watch?v=B0zgfwdX83o" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">9.6</span><i class="fa-solid fa-history"></i><h4>Editei Local x Histórico</h4><a href="https://www.youtube.com/watch?v=g64oaX-18xY" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">9.7</span><i class="fa-solid fa-file-excel"></i><h4>Análise Excel</h4><a href="https://www.youtube.com/watch?v=S_eeoeOSh2U" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-10">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Produtos</h2>
+            <div class="visual-grid grid-compact" style="grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                <div class="web-card"><span class="card-number">10.1</span><i class="fa-solid fa-box"></i><h4>O Que É</h4><a href="https://www.youtube.com/watch?v=Sk1mXvXIBo4" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.2</span><i class="fa-solid fa-plus-square"></i><h4>Cadastrar</h4><a href="https://www.youtube.com/watch?v=GFTj7i3dvAo" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.3</span><i class="fa-solid fa-clipboard-check"></i><h4>Na Visita</h4><a href="https://www.youtube.com/watch?v=ULwfC-m_0J4" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.4</span><i class="fa-solid fa-list"></i><h4>Campos Person.</h4><a href="https://www.youtube.com/watch?v=1Ao7P_3350k" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.5</span><i class="fa-solid fa-info-circle"></i><h4>Detalhes</h4><a href="https://www.youtube.com/watch?v=EeRqUrPGyH8" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.6</span><i class="fa-solid fa-exchange-alt"></i><h4>Transferências</h4><a href="https://www.youtube.com/watch?v=Hv4FSkQfEHU" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.7</span><i class="fa-solid fa-trash"></i><h4>Exclusão</h4><a href="https://www.youtube.com/watch?v=B4pgakv2PNk" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.8</span><i class="fa-solid fa-qrcode"></i><h4>QR Code</h4><a href="https://www.youtube.com/watch?v=iS9KwrS9y0o" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">10.9</span><i class="fa-solid fa-question-circle"></i><h4>Relatórios</h4><a href="https://www.youtube.com/watch?v=8E2BZYbnTHk" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-11">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Contele Desk</h2>
+            <div class="visual-grid grid-1">
+                <div class="web-card" style="padding: 60px;">
+                    <span class="card-number">11.1</span>
+                    <i class="fa-solid fa-headset" style="font-size: 80px;"></i>
+                    <h4 style="font-size: 24px;">Contele Desk</h4>
+                    <div class="dev-badge"><i class="fa-solid fa-person-digging"></i> Conteúdo em desenvolvimento</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-12">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+            <h2>Outros</h2>
+            <div class="visual-grid grid-compact">
+                <div class="web-card"><span class="card-number">12.1</span><i class="fa-solid fa-seedling"></i><h4>Produtividade</h4><a href="https://www.youtube.com/watch?v=T1iUr8HjoBo" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.2</span><i class="fa-solid fa-layer-group"></i><h4>Agendamento Massa</h4><a href="https://www.youtube.com/watch?v=VXdPwo6CgN4" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.3</span><i class="fa-solid fa-file-lines"></i><h4>Extrato do Local</h4><a href="https://www.youtube.com/watch?v=doJp1K8zR6w" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.4</span><i class="fa-solid fa-user-gear"></i><h4>Resolvendo Sozinho</h4><a href="https://www.youtube.com/watch?v=9UTObpsyS7Y" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.5</span><i class="fa-solid fa-puzzle-piece"></i><h4>Integração</h4><a href="https://www.youtube.com/watch?v=olgIHwdAPxs" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.6</span><i class="fa-solid fa-lightbulb"></i><h4>Registre Sua Ideia</h4><a href="https://www.youtube.com/watch?v=h21FGMigHz0" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.7</span><i class="fa-solid fa-bell"></i><h4>Novidades</h4><a href="https://www.youtube.com/watch?v=sKVh0S6vwUU" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+                <div class="web-card"><span class="card-number">12.8</span><i class="fa-solid fa-gift"></i><h4>Indique e Ganhe</h4><a href="https://www.youtube.com/watch?v=8bQl_qWYB2A" target="_blank" class="btn-action"><i class="fa-solid fa-play"></i> Vídeo</a></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-nav" id="prevBtn" onclick="prevSlide()" disabled><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+            <button class="btn-nav" id="nextBtn" onclick="nextSlide()">Próximo <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+    </main>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const indexItems = document.querySelectorAll('.index-item');
+
+        function updateUI() {
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+            indexItems.forEach((item, i) => item.classList.toggle('active-nav', i === currentSlide));
+            
+            prevBtn.disabled = (currentSlide === 0);
+            nextBtn.disabled = (currentSlide === totalSlides - 1);
+        }
+
+        function nextSlide() { if (currentSlide < totalSlides - 1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateUI(); } }
+        function goToSlide(n) { currentSlide = n; updateUI(); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
